@@ -266,6 +266,10 @@ class Bullet {
   get col() { return Math.floor(this.cx / CELL); }
   get row() { return Math.floor(this.cy / CELL); }
 
+  collidesWithRect(x, y, w, h) {
+    return this.x < x + w && this.x + this.size > x && this.y < y + h && this.y + this.size > y;
+  }
+
   move(grid) {
     this.trail.push({ x: this.x, y: this.y });
     if (this.trail.length > 4) this.trail.shift();
@@ -503,6 +507,7 @@ function update() {
   // ---- Player Movement ----
   const p = game.player;
   if (p && p.active) {
+    if (p.spawnAnim > 0) p.spawnAnim--;
     p.cooldown--;
 
     let moving = false;
@@ -841,12 +846,12 @@ function drawPanel() {
 
   // Title
   ctx.fillStyle = '#e94560';
-  ctx.font = 'bold 20px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 20px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('坦克大战', px + pw/2, py + 30);
 
   ctx.fillStyle = '#a8d8ea';
-  ctx.font = '14px "Segoe UI", Arial, sans-serif';
+  ctx.font = '14px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.fillText('TANK BATTLE', px + pw/2, py + 50);
 
   // Separator
@@ -859,7 +864,7 @@ function drawPanel() {
 
   // Score
   ctx.fillStyle = '#e0e0e0';
-  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('得 分', px, py + 95);
   ctx.fillStyle = '#ffd700';
@@ -869,7 +874,7 @@ function drawPanel() {
 
   // Lives
   ctx.fillStyle = '#e0e0e0';
-  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('生 命', px, py + 135);
   ctx.fillStyle = '#22cc66';
@@ -880,7 +885,7 @@ function drawPanel() {
 
   // Level
   ctx.fillStyle = '#e0e0e0';
-  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('关 卡', px, py + 200);
   ctx.fillStyle = '#a8d8ea';
@@ -890,7 +895,7 @@ function drawPanel() {
 
   // Enemies remaining
   ctx.fillStyle = '#e0e0e0';
-  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('敌 人', px, py + 245);
 
@@ -909,11 +914,11 @@ function drawPanel() {
 
   // Player tank indicator
   ctx.fillStyle = '#e0e0e0';
-  ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 16px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('操 作', px, py + 370);
   ctx.fillStyle = '#a8d8ea';
-  ctx.font = '12px "Segoe UI", Arial, sans-serif';
+  ctx.font = '12px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   const instructions = [
     '↑ ↓ ← →  移动',
     'Space    射击',
@@ -936,7 +941,7 @@ function drawGameOver() {
   ctx.fillRect(0, 0, GAME_W, GAME_H);
 
   ctx.fillStyle = '#e94560';
-  ctx.font = 'bold 48px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 48px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const pulse = Math.sin(game.flashTimer * 0.05) * 0.1 + 0.9;
@@ -945,7 +950,7 @@ function drawGameOver() {
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = '#a8d8ea';
-  ctx.font = '20px "Segoe UI", Arial, sans-serif';
+  ctx.font = '20px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.fillText('最终得分: ' + game.score, GAME_W/2, GAME_H/2 + 40);
   ctx.fillText('按 Enter 重新开始', GAME_W/2, GAME_H/2 + 80);
 }
@@ -955,13 +960,13 @@ function drawLevelClear() {
   ctx.fillRect(0, 0, GAME_W, GAME_H);
 
   ctx.fillStyle = '#ffd700';
-  ctx.font = 'bold 44px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 44px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('🎉 关卡通过!', GAME_W/2, GAME_H/2 - 30);
 
   ctx.fillStyle = '#a8d8ea';
-  ctx.font = '20px "Segoe UI", Arial, sans-serif';
+  ctx.font = '20px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.fillText('得分: ' + game.score, GAME_W/2, GAME_H/2 + 30);
   ctx.fillText('按 Enter 进入下一关', GAME_W/2, GAME_H/2 + 70);
 }
@@ -971,13 +976,13 @@ function drawLevelText() {
   ctx.fillRect(0, 0, GAME_W, GAME_H);
 
   ctx.fillStyle = '#ffd700';
-  ctx.font = 'bold 40px "Segoe UI", Arial, sans-serif';
+  ctx.font = 'bold 40px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('第 ' + game.level + ' 关', GAME_W/2, GAME_H/2 - 10);
 
   ctx.fillStyle = '#a8d8ea';
-  ctx.font = '18px "Segoe UI", Arial, sans-serif';
+  ctx.font = '18px "Microsoft YaHei", "Segoe UI", Arial, sans-serif';
   ctx.fillText('STAGE ' + game.level, GAME_W/2, GAME_H/2 + 40);
 }
 
